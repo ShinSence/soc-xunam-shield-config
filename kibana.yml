@@ -1,0 +1,33 @@
+server.name: kibana
+server.host: "0.0.0.0"
+server.publicBaseUrl: "http://localhost:5601"
+
+#Fleet: preconfiguracion declarativa
+xpack.fleet.packages:
+  - name: fleet_server
+    version: lartest
+
+xpack.fleet.agentPolicies:
+  - name: Fleet Server Policy
+    id: fleet-server-policy
+    namespace: default
+    monitoring_enabled:
+      - logs
+      - metrics
+    package_policies:
+      - name: fleet_server-1
+        package:
+          name: fleet_server
+
+#Host del Fleet Server y output por defecto
+xpack.fleet.agents.fleet_server.hosts: ["https://${STACK_HOST}:8220"]
+
+xpack.fleet.outputs:
+  - id: fleet-default-output
+    name: default
+    type: elasticserch
+    hosts: ["https://${STACK_HOST}:9200"]
+    is_default: true
+    is_default_monitoring: true
+    ssl:
+      certificate_authorities: ["/usr/share/kibana/config/certs/ca/ca.crt"]
